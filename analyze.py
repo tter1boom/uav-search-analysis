@@ -12,6 +12,10 @@ def read(n):
  d=pd.read_csv(base/f'cohort{n}.csv')
  assert len(d)=={56:192,57:960,60:768,61:768}[n]
  assert not d.duplicated(['layout','seed','arm','radius','shared']).any()
+ nlab=24 if n in [60,61] else 12
+ prefix={56:'ST56',57:'TE57',60:'RA60',61:'RA60'}[n]
+ assert sorted(d.layout.unique())==[f'{prefix}_F{l}_{j:02}' for l in [1,2,5,6] for j in range(nlab)]
+ assert (d.groupby('layout').size()==len(d)//(4*nlab)).all()
  return d,d.filter(regex='^T').values
 w=weights(12,5701)
 d,t=read(57)
